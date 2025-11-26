@@ -1,43 +1,48 @@
 package ro.uvt.info.designpatternslab.services;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import ro.uvt.info.designpatternslab.models.Book;
+import ro.uvt.info.designpatternslab.persistance.BooksRepository;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class BooksService {
-    // Simulăm o bază de date în memorie
-    private Map<Long, Book> books = new HashMap<>();
-    private long currentId = 1;
+
+    private final BooksRepository booksRepository;
+
+    @Autowired
+    public BooksService(BooksRepository booksRepository) {
+        this.booksRepository = booksRepository;
+    }
 
     public List<Book> getAllBooks() {
-        return new ArrayList<>(books.values());
+        return booksRepository.findAll();
     }
 
     public Book getBookById(Long id) {
-        return books.get(id);
+        // findById returneaza Optional, folosim orElse(null) daca nu gaseste
+        return booksRepository.findById(id).orElse(null);
     }
 
     public Book createBook(Book book) {
-        book.setId(currentId++);
-        books.put(book.getId(), book);
-        return book;
+        return booksRepository.save(book);
     }
 
     public Book updateBook(Long id, Book book) {
-        if (books.containsKey(id)) {
-            book.setId(id);
-            books.put(id, book);
-            return book;
+        Optional<Book> foundBook = booksRepository.findById(id);
+        if (foundBook.isPresent()) {
+            Book existing = foundBook.get();
+            existing.setTitle(book.getTitle());
+            existing.setAuthor(book.getAuthor());
+            return booksRepository.save(existing);
         }
         return null;
     }
 
     public void deleteBook(Long id) {
-        books.remove(id);
+        booksRepository.deleteById(id);
     }
 }
