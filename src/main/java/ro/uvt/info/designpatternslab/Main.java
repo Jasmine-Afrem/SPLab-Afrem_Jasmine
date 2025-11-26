@@ -1,61 +1,27 @@
 package ro.uvt.info.designpatternslab;
 
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+import ro.uvt.info.designpatternslab.difexamples.TransientComponent;
+import ro.uvt.info.designpatternslab.difexamples.SingletonComponent;
+
+@SpringBootApplication
 public class Main {
 
     public static void main(String[] args) {
+        ApplicationContext context = SpringApplication.run(Main.class, args);
 
-        Book noapteBuna = new Book("Noapte buna, copii!");
-        Author rpGheo = new Author("Radu Pavel Gheo");
-        noapteBuna.addAuthor(rpGheo);
+        TransientComponent transientBean = context.getBean(TransientComponent.class);
+        transientBean.operation();
 
-        Section cap1 = new Section("Capitolul 1");
-        Section cap11 = new Section("Capitolul 1.1");
-        Section cap111 = new Section("Capitolul 1.1.1");
-        Section cap1111 = new Section("Subchapter 1.1.1.1");
+        transientBean = context.getBean(TransientComponent.class);
+        transientBean.operation();
 
-        noapteBuna.addContent(new Paragraph("Multumesc celor care ..."));
-        noapteBuna.addContent(cap1);
+        SingletonComponent singletonBean = context.getBean(SingletonComponent.class);
+        singletonBean.operation();
 
-        cap1.add(new Paragraph("Moto capitol"));
-        cap1.add(cap11);
-
-        cap11.add(new Paragraph("Text from subchapter 1.1"));
-        cap11.add(cap111);
-
-        cap111.add(new Paragraph("Text from subchapter 1.1.1"));
-        cap111.add(cap1111);
-
-        cap1111.add(new Image("Image subchapter 1.1.1.1"));
-
-        System.out.println("--- START OUTPUT LAB 1 ---");
-        noapteBuna.print();
-        System.out.println("--- END OUTPUT LAB 1 ---");
-
-
-        System.out.println("\n\n--- START OUTPUT LAB 2 (Strategy) ---");
-
-        Section cap2 = new Section("Capitolul 2 - Strategy");
-        Paragraph p1 = new Paragraph("Paragraph 1");
-        cap2.add(p1);
-        Paragraph p2 = new Paragraph("Paragraph 2");
-        cap2.add(p2);
-        Paragraph p3 = new Paragraph("Paragraph 3");
-        cap2.add(p3);
-        Paragraph p4 = new Paragraph("Paragraph 4");
-        cap2.add(p4);
-
-        System.out.println("Printing without Alignment:");
-        System.out.println();
-        cap2.print();
-
-        // Setam strategiile de aliniere
-        p1.setAlignStrategy(new AlignCenter());
-        p2.setAlignStrategy(new AlignRight());
-        p3.setAlignStrategy(new AlignLeft());
-
-        System.out.println();
-        System.out.println("Printing with Alignment:");
-        System.out.println();
-        cap2.print();
+        singletonBean = context.getBean(SingletonComponent.class);
+        singletonBean.operation();
     }
 }
