@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Design Patterns Lab - Observer</title>
+</head>
+<body>
+<h1>All Books (SSE Observer)</h1>
+
+<button onclick="sendRequest()">Connect & Listen for Books</button>
+
+<hr/>
+<h3>Live Updates:</h3>
+<div id="sseDiv" style="border: 1px solid #ccc; padding: 10px; min-height: 50px;"></div>
+
+<script>
+    function sendRequest() {
+        if(typeof(EventSource) !== "undefined") {
+            const source = new EventSource('http://localhost:8080/books-sse');
+
+            console.log("Connected to SSE...");
+            document.getElementById("sseDiv").innerHTML += "<i>Connected... waiting for books...</i><br>";
+
+            source.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+
+                const message = `New Book Added: <strong>${data.title}</strong> (ID: ${data.id})<br>`;
+                document.getElementById("sseDiv").innerHTML += message;
+            };
+
+            source.onerror = function(err) {
+                console.error("EventSource failed:", err);
+                source.close();
+            };
+
+        } else {
+            document.getElementById("sseDiv").innerHTML = "Your browser does not support server-sent events.";
+        }
+    }
+</script>
+</body>
+</html>

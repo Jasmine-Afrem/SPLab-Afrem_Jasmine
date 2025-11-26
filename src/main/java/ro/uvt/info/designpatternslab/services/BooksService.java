@@ -23,7 +23,6 @@ public class BooksService {
     }
 
     public Book getBookById(Long id) {
-        // findById returneaza Optional, folosim orElse(null) daca nu gaseste
         return booksRepository.findById(id).orElse(null);
     }
 
